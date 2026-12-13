@@ -1,0 +1,32 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    Layout = "_AuthLayout";
+}
+
+<form class="auth-form" asp-action="Login" method="post">
+    <span class="eyebrow">WELCOME BACK</span>
+    <h2>Sign in to your account</h2>
+    <p>Access your orders and saved gear.</p>
+
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <label>
+        Email address
+        <input asp-for="Email" placeholder="you@example.com" />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </label>
+    <label>
+        Password
+        <input asp-for="Password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+    </label>
+
+    <div class="form-options">
+        <label><input asp-for="RememberMe" /> Remember me</label>
+    </div>
+
+    <button class="button primary wide" type="submit">Sign in</button>
+    <div class="form-switch">New to Sportwow? <a asp-action="Register">Create an account</a></div>
+</form>

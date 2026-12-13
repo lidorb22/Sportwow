@@ -1,0 +1,79 @@
+﻿@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var error = TempData["CheckoutError"] as string;
+}
+
+<main class="checkout-page">
+    <div class="checkout-grid">
+        <section>
+            <span class="eyebrow">CHECKOUT</span>
+            <h1>Confirm your order</h1>
+            <p>Review your items before payment.</p>
+
+            @if (error != null)
+            {
+                <div class="form-alert">@error</div>
+            }
+
+            <div class="checkout-card payment-note">
+                <div>
+                    <h3>No card details required</h3>
+                    <p>This is a simulated payment. Choose the result you want to demonstrate.</p>
+                </div>
+            </div>
+        </section>
+
+        <aside class="order-summary">
+            <h2>Order summary</h2>
+
+            @if (!Model.Lines.Any())
+            {
+                <p>Your cart is empty.</p>
+                <a class="button primary wide" asp-controller="Home" asp-action="Index">Back to store</a>
+            }
+            else
+            {
+                @foreach (var line in Model.Lines)
+                {
+                    <div class="summary-item">
+                        <img src="@line.Product.ImageUrl" alt="" />
+                        <div>
+                            <strong>@line.Product.Name</strong>
+                            <span>Qty @line.Quantity · $@line.Product.Price.ToString("0.00") each</span>
+                        </div>
+                        <b>$@line.Total.ToString("0.00")</b>
+                    </div>
+                }
+
+                <div class="summary-total"><span>Total</span><strong>$@Model.Total.ToString("0.00")</strong></div>
+
+                <form id="pay-form" asp-action="Confirm" method="post">
+                    <input type="hidden" name="checkoutId" value="@Model.CheckoutId" />
+                    <input type="hidden" name="buyNow" value="@Model.BuyNow" />
+                    <label>
+                        Simulate result
+                        <select name="simulate">
+                            <option value="success">Success</option>
+                            <option value="failure">Failure</option>
+                        </select>
+                    </label>
+                    <p></p>
+                    <button type="submit" class="button primary wide" id="pay-button">Confirm Payment</button>
+                </form>
+            }
+        </aside>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        // Block a second click while the payment is being sent
+        const payForm = document.getElementById('pay-form');
+        const payButton = document.getElementById('pay-button');
+        if (payForm) {
+            payForm.addEventListener('submit', () => { payButton.disabled = true; payButton.textContent = 'Processing...'; });
+            window.addEventListener('pageshow', () => { payButton.disabled = false; payButton.textContent = 'Confirm Payment'; });
+        }
+    </script>
+}

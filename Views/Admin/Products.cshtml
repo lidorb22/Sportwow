@@ -1,0 +1,44 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Products";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-toolbar">
+    <form asp-action="Products" method="get">
+        <input name="query" value="@ViewBag.Query" placeholder="Search by name..." />
+        <button type="submit" class="button secondary compact">Search</button>
+    </form>
+    <a class="button primary" asp-action="ProductForm">+ Add product</a>
+</div>
+
+<div class="admin-product-grid">
+    @foreach (var p in Model)
+    {
+        <article class="admin-product">
+            <div>
+                <img src="@p.ImageUrl" alt="" />
+                <span class="stock-pill @(p.Stock == 0 ? "out" : "")">@p.Stock in stock</span>
+            </div>
+            <small>@p.Category · @(p.IsHidden ? "Hidden" : "Active")</small>
+            <h3>@p.Name</h3>
+            <strong>$@p.Price.ToString("0.00")</strong>
+
+            <form class="restock" asp-action="Restock" asp-route-id="@p.Id" method="post">
+                <input type="number" name="amount" placeholder="Qty" />
+                <button type="submit">Add stock</button>
+            </form>
+
+            <footer>
+                <a asp-action="ProductForm" asp-route-id="@p.Id">Edit</a>
+                <form asp-action="ToggleHidden" asp-route-id="@p.Id" method="post">
+                    <button type="submit">@(p.IsHidden ? "Show" : "Hide")</button>
+                </form>
+                <form asp-action="Remove" asp-route-id="@p.Id" method="post"
+                      onsubmit="return confirm('Remove this product? Previous orders are preserved.')">
+                    <button type="submit" class="danger-text">Remove</button>
+                </form>
+            </footer>
+        </article>
+    }
+</div>

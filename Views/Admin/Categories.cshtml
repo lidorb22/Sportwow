@@ -1,0 +1,24 @@
+@using Sportwow.Data
+@model List<string>
+@{
+    ViewData["Title"] = "Categories";
+    Layout = "_AdminLayout";
+}
+
+<section class="admin-card discount-manager">
+    @foreach (var name in Model)
+    {
+        <div class="admin-row">
+            <strong>@name</strong>
+            <span>@StoreData.Products.Count(p => p.Category == name && !p.IsRemoved) products</span>
+            <form asp-action="DeleteCategory" method="post">
+                <input type="hidden" name="name" value="@name" />
+                <button type="submit" class="button secondary compact">Delete</button>
+            </form>
+        </div>
+    }
+    <form class="admin-toolbar" asp-action="AddCategory" method="post">
+        <input name="name" placeholder="New category name" />
+        <button type="submit" class="button primary">Add category</button>
+    </form>
+</section>

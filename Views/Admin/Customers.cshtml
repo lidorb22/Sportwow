@@ -1,0 +1,26 @@
+@model List<CustomerRow>
+@{
+    ViewData["Title"] = "Customers";
+    Layout = "_AdminLayout";
+}
+
+<section class="admin-card">
+    @foreach (var row in Model)
+    {
+        <details class="customer">
+            <summary>
+                <strong>@row.Customer.FirstName @row.Customer.LastName</strong>
+                <span>@row.Customer.Email</span>
+                <span>@row.Orders.Count orders</span>
+            </summary>
+            @foreach (var order in row.Orders)
+            {
+                <div class="admin-order">
+                    <span><strong>@order.Id</strong><small>@order.CreatedAt.ToString("d")</small></span>
+                    <b>$@order.Total.ToString("0.00")</b>
+                    <span class="status @order.Status.ToLower()">@order.Status</span>
+                </div>
+            }
+        </details>
+    }
+</section>

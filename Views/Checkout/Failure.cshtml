@@ -1,0 +1,13 @@
+﻿@model int?
+@{
+    ViewData["Title"] = "Payment failed";
+}
+
+<main class="result-page">
+    <div class="result-icon failure">
+        <svg class="icon" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8"><use href="/icons.svg#close" /></svg>
+    </div>
+    <h1>Payment wasn't completed</h1>
+    <p>No order was created and the stock did not change.</p>
+    <a class="button primary" asp-action="Index" asp-route-buyNow="@Model">Try again</a>
+</main>

@@ -1,0 +1,112 @@
+@model CatalogViewModel
+@{
+    ViewData["Title"] = "Shop";
+    var f = Model.Filter;
+    var categories = Sportwow.Data.StoreData.Categories;
+    var topPrice = (int)Math.Ceiling(Model.AllVisible.Select(p => p.Price).DefaultIfEmpty(200).Max());
+    var maxPrice = f.MaxPrice ?? topPrice;
+}
+
+<main>
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="hero-kicker">MOVE BETTER · PLAY HARDER</span>
+            <h1>Gear up for<br /><em>what's next.</em></h1>
+            <p>Performance essentials for every goal, every game, and every version of you.</p>
+            <a class="button primary" href="#catalog">Shop the collection</a>
+        </div>
+        <div class="hero-note"><strong>Fresh season picks</strong><span>Up to 25% off select gear</span></div>
+    </section>
+
+    <section class="catalog-section" id="catalog">
+        @* Product cards have their own forms, and forms cannot be nested,
+           so the inputs below connect to this form with form="filters" *@
+        <form id="filters" asp-controller="Home" asp-action="Index" asp-fragment="catalog" method="get"></form>
+            <input form="filters" type="hidden" name="Category" value="@f.Category" />
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">THE COLLECTION</span>
+                    <h2>Find your next edge</h2>
+                    <p>@Model.AllVisible.Count products in our store</p>
+                </div>
+                <div class="search-box">
+                    <button type="submit" form="filters" aria-label="Search">
+                        <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><use href="/icons.svg#search" /></svg>
+                    </button>
+                    <input form="filters" name="Query" value="@f.Query" placeholder="Search products, sports, keywords..." />
+                </div>
+            </div>
+
+            <div class="category-tabs">
+                <button type="submit" form="filters" name="Tab" value="All" class="@(f.Category == "All" ? "active" : "")">
+                    All <span>@Model.AllVisible.Count</span>
+                </button>
+                @foreach (var item in categories)
+                {
+                    <button type="submit" form="filters" name="Tab" value="@item" class="@(f.Category == item ? "active" : "")">@item</button>
+                }
+            </div>
+
+            <div class="catalog-layout">
+                <aside class="filters">
+                    <div class="filter-title">
+                        <strong>Filters</strong>
+                        <a class="clear-link" asp-action="Index" asp-fragment="catalog">Clear all</a>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Price range <strong>Up to $<span id="price-value">@maxPrice</span></strong></label>
+                        <input form="filters" type="range" name="MaxPrice" min="0" max="@topPrice" value="@maxPrice"
+                               oninput="document.getElementById('price-value').textContent = this.value"
+                               onchange="this.form.submit()" />
+                        <div class="range-labels"><span>$0</span><span>$@topPrice</span></div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="check-row">
+                            <input form="filters" type="checkbox" name="InStock" value="true" checked="@f.InStock" onchange="this.form.submit()" />
+                            In stock only
+                        </label>
+                        <label class="check-row">
+                            <input form="filters" type="checkbox" name="OnSale" value="true" checked="@f.OnSale" onchange="this.form.submit()" />
+                            On sale
+                        </label>
+                    </div>
+                </aside>
+
+                <div class="products-area">
+                    <div class="sort-row">
+                        <span>Showing <strong>@Model.Products.Count</strong> results</span>
+                        <label>
+                            Sort by
+                            <select form="filters" name="Sort" onchange="this.form.submit()">
+                                @* <!option> turns off the tag helper, so "selected" works as plain HTML *@
+                                <!option value="popular" selected="@(f.Sort == "popular")">Most popular</!option>
+                                <!option value="low" selected="@(f.Sort == "low")">Price: low to high</!option>
+                                <!option value="high" selected="@(f.Sort == "high")">Price: high to low</!option>
+                            </select>
+                        </label>
+                    </div>
+
+                    @if (Model.Products.Any())
+                    {
+                        <div class="product-grid">
+                            @foreach (var product in Model.Products)
+                            {
+                                <partial name="_ProductCard" model="product" />
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="no-results">
+                            <h3>No products found</h3>
+                            <p>Try removing a filter or searching for something else.</p>
+                            <a class="button primary" asp-action="Index" asp-fragment="catalog">Reset filters</a>
+                        </div>
+                    }
+                </div>
+            </div>
+    </section>
+</main>

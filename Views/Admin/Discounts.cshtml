@@ -1,0 +1,37 @@
+@model DiscountInput
+@{
+    ViewData["Title"] = "Discounts";
+    Layout = "_AdminLayout";
+    var products = (List<Product>)ViewBag.Products;
+    var discounted = products.Where(p => p.SalePrice != null && p.SaleEnd >= DateTime.Today).ToList();
+}
+
+<section class="admin-card discount-manager">
+    <h3>Create a discount (up to 7 days)</h3>
+    <form asp-action="Discounts" method="post">
+        <label>Product
+            <select asp-for="ProductId" asp-items="@(new SelectList(products, "Id", "Name"))"></select>
+            <span asp-validation-for="ProductId" class="field-error"></span>
+        </label>
+        <label>Discount (%) <input asp-for="Percent" /><span asp-validation-for="Percent" class="field-error"></span></label>
+        <div class="field-row">
+            <label>Start date <input asp-for="Start" /><span asp-validation-for="Start" class="field-error"></span></label>
+            <label>End date <input asp-for="End" /><span asp-validation-for="End" class="field-error"></span></label>
+        </div>
+        <button type="submit" class="button primary">Save discount</button>
+    </form>
+</section>
+
+<section class="admin-card discount-manager">
+    <h3>Current and future discounts</h3>
+    @foreach (var p in discounted)
+    {
+        <div class="admin-row">
+            <strong>@p.Name</strong>
+            <span>$@p.SalePrice!.Value.ToString("0.00") (was $@p.BasePrice.ToString("0.00")) · @p.SaleStart!.Value.ToString("d") - @p.SaleEnd!.Value.ToString("d")</span>
+            <form asp-action="EndDiscount" asp-route-id="@p.Id" method="post">
+                <button type="submit" class="button secondary compact">End now</button>
+            </form>
+        </div>
+    }
+</section>

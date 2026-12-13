@@ -1,0 +1,74 @@
+﻿@model List<CartLine>
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var open = TempData["OpenCart"] != null;
+    var error = TempData["CartError"] as string;
+}
+
+<button type="button" class="drawer-scrim" id="cart-scrim" aria-label="Close cart" hidden="@(!open)"></button>
+<aside class="drawer @(open ? "open" : "")" id="cart-drawer">
+    <div class="drawer-header">
+        <div><span class="eyebrow">Your basket</span><h2>Shopping cart</h2></div>
+        <button type="button" class="icon-button" id="cart-close" aria-label="Close">&#10005;</button>
+    </div>
+
+    <div class="drawer-content">
+        @if (error != null)
+        {
+            <div class="form-alert">@error</div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <h3>Your cart is empty</h3>
+                <p>Explore our latest gear and add your favorites.</p>
+            </div>
+        }
+
+        @foreach (var line in Model)
+        {
+            var p = line.Product;
+            <div class="cart-item">
+                <img src="@p.ImageUrl" alt="" />
+                <div class="cart-item-info">
+                    <small>@p.Category</small>
+                    <strong>@p.Name</strong>
+                    <span>$@p.Price.ToString("0.00") each</span>
+                    @if (p.OldPrice is decimal old)
+                    {
+                        <em>You save $@((old - p.Price).ToString("0.00")) each</em>
+                    }
+                    <div class="quantity">
+                        <form asp-controller="Cart" asp-action="Update" method="post">
+                            <input type="hidden" name="productId" value="@p.Id" />
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button type="submit" name="quantity" value="@(line.Quantity - 1)" aria-label="Less">&#8722;</button>
+                            <span>@line.Quantity</span>
+                            <button type="submit" name="quantity" value="@(line.Quantity + 1)" aria-label="More" disabled="@(line.Quantity >= p.Stock)">+</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="cart-item-end">
+                    <form asp-controller="Cart" asp-action="Remove" method="post">
+                        <input type="hidden" name="productId" value="@p.Id" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" aria-label="Remove">
+                            <svg class="icon" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><use href="/icons.svg#trash" /></svg>
+                        </button>
+                    </form>
+                    <strong>$@line.Total.ToString("0.00")</strong>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="drawer-footer">
+            <div class="subtotal"><span>Total</span><strong>$@Model.Sum(l => l.Total).ToString("0.00")</strong></div>
+            <p></p>
+            <a class="button primary wide" asp-controller="Checkout" asp-action="Index">Checkout</a>
+        </div>
+    }
+</aside>

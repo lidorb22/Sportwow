@@ -1,0 +1,72 @@
+@using Sportwow.Data
+@{
+    var cartCount = CartSession.GetLines(Context.Session).Sum(l => l.Quantity);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Sportwow</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="announcement">Free standard delivery on orders over $75 <span>•</span> Easy 30-day returns</div>
+
+    <header class="header">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark">S</span>Sport<span>wow</span>
+        </a>
+        <nav>
+            <a asp-controller="Home" asp-action="Index">Shop</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Admin" asp-action="Index">Admin area</a>
+            }
+            else
+            {
+                <a asp-controller="Orders" asp-action="Index">My Orders</a>
+            }
+        </nav>
+        <div class="header-actions">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span class="user-name">Hi, @User.Identity.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="icon-button" aria-label="Log out" title="Log out">
+                        <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons.svg#logout" /></svg>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a class="icon-button" asp-controller="Account" asp-action="Login" aria-label="Account">
+                    <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons.svg#user" /></svg>
+                </a>
+            }
+            <button type="button" class="icon-button cart-button" id="cart-button" aria-label="Cart">
+                <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/icons.svg#cart" /></svg>
+                @if (cartCount > 0)
+                {
+                    <span>@cartCount</span>
+                }
+            </button>
+        </div>
+    </header>
+
+    @RenderBody()
+
+    <footer class="footer">
+        <div class="brand light"><span class="brand-mark">S</span>Sport<span>wow</span></div>
+        <p>Gear for the game ahead.</p>
+        <span>&copy; @DateTime.Now.Year Sportwow</span>
+    </footer>
+
+    @await Component.InvokeAsync("Cart")
+    <partial name="_AiAssistant" />
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/ai.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

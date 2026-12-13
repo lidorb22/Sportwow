@@ -1,0 +1,40 @@
+@using Sportwow.Data
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+    var products = StoreData.Products.Where(p => !p.IsRemoved).ToList();
+    var orders = OrderStore.All();
+    var low = products.Where(p => p.Stock < 8).OrderBy(p => p.Stock).ToList();
+}
+
+<div class="admin-metrics">
+    <div><small>Products</small><strong>@products.Count</strong></div>
+    <div><small>Low stock</small><strong>@low.Count</strong></div>
+    <div><small>Pending orders</small><strong>@orders.Count(o => o.Status == "Pending")</strong></div>
+    <div><small>Customers</small><strong>@UserStore.Customers().Count</strong></div>
+</div>
+
+<div class="dashboard-grid">
+    <section class="admin-card">
+        <div class="card-heading"><h3>Recent orders</h3><a asp-action="Orders">View all</a></div>
+        @foreach (var order in orders.Take(5))
+        {
+            <div class="admin-order">
+                <span><strong>@order.Id</strong><small>@order.CustomerEmail</small></span>
+                <b>$@order.Total.ToString("0.00")</b>
+                <span class="status @order.Status.ToLower()">@order.Status</span>
+            </div>
+        }
+    </section>
+    <section class="admin-card">
+        <div class="card-heading"><h3>Inventory alerts</h3></div>
+        @foreach (var p in low)
+        {
+            <div class="stock-alert">
+                <img src="@p.ImageUrl" alt="" />
+                <span><strong>@p.Name</strong><small>@(p.Stock == 0 ? "Out of stock" : p.Stock + " units left")</small></span>
+                <a asp-action="Products" asp-route-query="@p.Name">Restock</a>
+            </div>
+        }
+    </section>
+</div>

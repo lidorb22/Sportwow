@@ -1,0 +1,39 @@
+﻿@using System.Globalization
+@model List<Order>
+@{
+    ViewData["Title"] = "My orders";
+}
+
+<main class="inner-page orders-page">
+    <div class="orders-heading">
+        <div>
+            <span class="eyebrow">YOUR ACCOUNT</span>
+            <h1>My orders</h1>
+            <p>Track your recent purchases.</p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h3>No orders yet</h3></div>
+    }
+    else
+    {
+        <div class="orders-list">
+            @foreach (var order in Model)
+            {
+                <a asp-action="Details" asp-route-id="@order.Id">
+                    <span class="order-package">
+                        <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><use href="/icons.svg#package" /></svg>
+                    </span>
+                    <span><small>Order</small><strong>@order.Id</strong></span>
+                    <span><small>Placed</small><strong>@order.CreatedAt.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)</strong></span>
+                    <span><small>Items</small><strong>@order.Items</strong></span>
+                    <span><small>Total</small><strong>$@order.Total.ToString("0.00")</strong></span>
+                    <span class="status @order.Status.ToLower()">@order.Status</span>
+                    <span>&#8250;</span>
+                </a>
+            }
+        </div>
+    }
+</main>

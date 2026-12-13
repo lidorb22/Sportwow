@@ -1,0 +1,45 @@
+﻿@model Product
+@{
+    var discount = Model.OldPrice is decimal old ? (int)Math.Round((1 - Model.Price / old) * 100) : 0;
+}
+
+<article class="product-card">
+    <a class="product-image" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
+        <img src="@Model.ImageUrl" alt="@Model.Name" />
+        @if (discount > 0)
+        {
+            <span class="discount-badge">-@discount%</span>
+        }
+        @if (Model.Stock == 0)
+        {
+            <span class="stock-overlay">Out of stock</span>
+        }
+    </a>
+    <div class="product-card-body">
+        <div class="product-meta"><span>@Model.Category</span></div>
+        <a class="product-name" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        <div class="price-row">
+            <strong>$@Model.Price.ToString("0.00")</strong>
+            @if (Model.OldPrice is decimal before)
+            {
+                <del>$@before.ToString("0.00")</del>
+                <small>Ends @Model.DiscountEnds</small>
+            }
+        </div>
+        <div class="card-actions">
+            <form asp-controller="Cart" asp-action="Add" method="post">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <button type="submit" class="button secondary compact" disabled="@(Model.Stock == 0)">Add to Cart</button>
+            </form>
+            @if (Model.Stock > 0)
+            {
+                <a class="button primary compact" asp-controller="Checkout" asp-action="Index" asp-route-buyNow="@Model.Id">Buy now</a>
+            }
+            else
+            {
+                <button type="button" class="button primary compact" disabled>Buy now</button>
+            }
+        </div>
+    </div>
+</article>

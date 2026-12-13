@@ -1,0 +1,96 @@
+﻿@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    var discount = Model.OldPrice is decimal old ? (int)Math.Round((1 - Model.Price / old) * 100) : 0;
+    var specs = Model.Specifications.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+}
+
+<main class="inner-page">
+    <a class="back-link" asp-controller="Home" asp-action="Index" asp-fragment="catalog">&#8249; Back to shop</a>
+
+    <div class="product-detail">
+        <div class="detail-image">
+            <img src="@Model.ImageUrl" alt="@Model.Name" />
+            @if (discount > 0)
+            {
+                <span class="discount-badge">Save @discount%</span>
+            }
+        </div>
+
+        <div class="detail-content">
+            <span class="eyebrow">@Model.Category</span>
+            <h1>@Model.Name</h1>
+            <div class="detail-rating"><b>@Model.UnitsSold sold</b></div>
+            <p class="detail-description">@Model.Description</p>
+
+            <div class="detail-price">
+                <strong>$@Model.Price.ToString("0.00")</strong>
+                @if (Model.OldPrice is decimal before)
+                {
+                    <del>$@before.ToString("0.00")</del>
+                    <span>Offer ends @Model.DiscountEnds</span>
+                }
+            </div>
+
+            <div class="stock-panel @(Model.Stock == 0 ? "out" : "")">
+                <i></i>
+                <div>
+                    @if (Model.Stock > 0)
+                    {
+                        <strong>In stock and ready to ship</strong>
+                        <span>@Model.Stock units available</span>
+                    }
+                    else
+                    {
+                        <strong>Out of Stock</strong>
+                        <span>Check back soon for availability</span>
+                    }
+                </div>
+            </div>
+
+            <div class="detail-actions">
+                <form asp-controller="Cart" asp-action="Add" method="post">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <button type="submit" class="button secondary" disabled="@(Model.Stock == 0)">Add to Cart</button>
+                </form>
+                @if (Model.Stock > 0)
+                {
+                    <a class="button primary" asp-controller="Checkout" asp-action="Index" asp-route-buyNow="@Model.Id">Buy now</a>
+                }
+                else
+                {
+                    <button type="button" class="button primary" disabled>Buy now</button>
+                }
+            </div>
+
+            <div class="service-row">
+                <span>
+                    <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><use href="/icons.svg#package" /></svg>
+                    <b>Free delivery</b><small>On orders over $75</small>
+                </span>
+                <span>
+                    <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><use href="/icons.svg#shield" /></svg>
+                    <b>30-day returns</b><small>Simple and free</small>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <section class="spec-section">
+        <div>
+            <span class="eyebrow">PRODUCT DETAILS</span>
+            <h2>Specifications</h2>
+        </div>
+        <dl>
+            @foreach (var spec in specs)
+            {
+                var parts = spec.Split(':', 2, StringSplitOptions.TrimEntries);
+                <div>
+                    <dt>@parts[0]</dt>
+                    <dd>@(parts.Length > 1 ? parts[1] : "Not available")</dd>
+                </div>
+            }
+        </dl>
+    </section>
+</main>

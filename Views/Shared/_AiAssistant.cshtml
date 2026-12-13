@@ -1,0 +1,33 @@
+﻿@* Replaces AiAssistant in Drawers.tsx *@
+<button type="button" class="ai-fab" id="ai-open">
+    <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><use href="/icons.svg#spark" /></svg>
+    <span>Ask Nova</span>
+</button>
+<button type="button" class="drawer-scrim" id="ai-scrim" aria-label="Close assistant" hidden></button>
+
+<aside class="drawer ai-drawer" id="ai-drawer">
+    <div class="drawer-header ai-header">
+        <div class="ai-avatar">
+            <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><use href="/icons.svg#spark" /></svg>
+        </div>
+        <div><h2>Nova Assistant</h2></div>
+        <button type="button" class="icon-button" id="ai-close" aria-label="Close">&#10005;</button>
+    </div>
+
+    <div class="ai-chat" id="ai-chat">
+        <div class="message">Hi! I can help you find the right gear or compare products. What are you shopping for?</div>
+    </div>
+
+    <div class="suggestions">
+        <button type="button" data-question="Recommend fitness gear under $50">Recommend fitness gear</button>
+        <button type="button" data-question="Compare two tennis products">Compare two products</button>
+        <button type="button" data-question="Find swimming gear">Find swimming gear</button>
+        <button type="button" data-question="Demo error">Demo error state</button>
+    </div>
+
+    <form class="chat-input" id="ai-form">
+        @Html.AntiForgeryToken()
+        <input id="ai-input" placeholder="Ask about products..." autocomplete="off" />
+        <button type="submit" aria-label="Send">&#8250;</button>
+    </form>
+</aside>

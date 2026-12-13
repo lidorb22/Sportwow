@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Sportwow</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="auth-page">
+        <section class="auth-visual">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">S</span>Sport<span>wow</span>
+            </a>
+            <div>
+                <span class="hero-kicker">YOUR GAME. YOUR PACE.</span>
+                <h1>Everything you need<br />to move forward.</h1>
+                <p>Find better gear, smarter recommendations, and more ways to play.</p>
+            </div>
+            <span></span>
+        </section>
+        <section class="auth-form-wrap">
+            <a class="back-link" asp-controller="Home" asp-action="Index">&#8249; Back to store</a>
+            @RenderBody()
+        </section>
+    </main>
+</body>
+</html>

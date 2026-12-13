@@ -1,0 +1,43 @@
+﻿@using System.Globalization
+@model Order
+@{
+    ViewData["Title"] = "Order " + Model.Id;
+    var steps = new[] { "Pending", "Processing", "Shipped", "Delivered" };
+    var current = Array.IndexOf(steps, Model.Status);
+}
+
+<main class="inner-page orders-page">
+    <a class="back-link" asp-action="Index">&#8249; All orders</a>
+
+    <div class="orders-heading">
+        <div>
+            <span class="eyebrow">ORDER DETAILS</span>
+            <h1>Order @Model.Id</h1>
+            <p>Placed on @Model.CreatedAt.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)</p>
+        </div>
+        <span class="status @Model.Status.ToLower()">@Model.Status</span>
+    </div>
+
+    <div class="tracking">
+        @for (var i = 0; i < steps.Length; i++)
+        {
+            <div class="@(i <= current ? "active" : "")">
+                <i>@(i <= current ? "✓" : "")</i>
+                <b>@steps[i]</b>
+            </div>
+        }
+    </div>
+
+    <section class="checkout-card">
+        <h3>Items in this order</h3>
+        @foreach (var line in Model.Lines)
+        {
+            <div class="summary-item">
+                <img src="@line.ImageUrl" alt="" />
+                <div><strong>@line.Name</strong><span>Qty @line.Quantity · $@line.UnitPrice.ToString("0.00") each</span></div>
+                <b>$@line.Total.ToString("0.00")</b>
+            </div>
+        }
+        <div class="summary-total"><span>Total</span><strong>$@Model.Total.ToString("0.00")</strong></div>
+    </section>
+</main>

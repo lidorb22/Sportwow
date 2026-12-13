@@ -1,0 +1,15 @@
+﻿@model Order
+@{
+    ViewData["Title"] = "Order confirmed";
+}
+
+<main class="result-page">
+    <div class="result-icon">
+        <svg class="icon" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8"><use href="/icons.svg#check" /></svg>
+    </div>
+    <span class="eyebrow">ORDER @Model.Id</span>
+    <h1>Your order is confirmed</h1>
+    <p>Total paid: $@Model.Total.ToString("0.00")</p>
+    <a class="button primary" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id">View order</a>
+    <a class="text-button" asp-controller="Home" asp-action="Index">Continue shopping</a>
+</main>
